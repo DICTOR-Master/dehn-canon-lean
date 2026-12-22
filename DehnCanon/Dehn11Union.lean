@@ -7,7 +7,7 @@ Why `dehnSet` is not used for these solids. `dehnSet` (study 2) reads the cone a
 with `x + t • v ∈ P` for SOME `t > 0`, and the edge line as the span of the pairs `±v` of that cone (`linSpace`).
 For a convex set both are right. For a set that is not convex both can fail: a direction may leave the solid and
 re-enter it far away; and where two pieces meet along an edge with two coplanar faces on opposite sides (two
-wedges `[0, α]` and `[π, π + β]` round one line) the pairs `±v` span a plane, so the edge would be read with
+wedges `[0, α]`, `[π − β, π]`, `α + β < π`, round a line) the pairs `±v` span a plane, so the edge would be read with
 class 0 instead of `α + β`. The reading here changes exactly these two steps and nothing else:
 * `ltcone P x`: the directions `v` with `x + t • v ∈ P` for EVERY `t` in some interval `(0, ε]` (the cone of the
   solid near `x`);
