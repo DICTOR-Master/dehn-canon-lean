@@ -4,6 +4,8 @@
 #   a  one constant in a Challenge statement changed: the first volume 1/6 of hilbert_third_problem becomes 1/7
 #   b  one Challenge definition changed: wedgeAngle measures with π instead of 2π (no theorem text is touched)
 #   c  one Solution proof (dehnSet_eq_edge_sum) replaced by `sorry`
+#   d  one Solution proof (dehnLocal_iUnion) replaced by `sorry`
+#   e  one Challenge definition changed: ltcone asks x + t • v ∈ P for SOME t in (0, ε] instead of every t
 # Each control runs the template comparator unchanged (CJ=default) under the same 280 s limit and 14 GB cap.
 # Usage (from the entry root): V=a SCRATCH=<dir> bash scripts/run_negative_controls.sh   (one control per call)
 # FINAL ok iff the control is rejected (comparator exit not 0, no "Your solution is okay", no time-out).
@@ -19,6 +21,10 @@ case $V in
      grep -q "^  Real.pi \* ((volume (wedgeSet T K))" $D/Challenge.lean || { echo "control b: edit failed"; exit 1; } ;;
   c) sed -i 's/^  exact DehnCanon.Library.dehnSet_eq_edge_sum hP hint$/  sorry/' $D/Solution.lean
      grep -q "^  sorry" $D/Solution.lean || { echo "control c: edit failed"; exit 1; } ;;
+  d) sed -i 's/^  exact DehnCanon.Library.dehnLocal_iUnion hp hdisj$/  sorry/' $D/Solution.lean
+     grep -q "^  sorry" $D/Solution.lean || { echo "control d: edit failed"; exit 1; } ;;
+  e) sed -i 's/^  {v | x ∈ P ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ t : ℝ, 0 < t → t ≤ ε → x + t • v ∈ P}$/  {v | x ∈ P ∧ ∃ ε : ℝ, 0 < ε ∧ ∃ t : ℝ, 0 < t ∧ t ≤ ε ∧ x + t • v ∈ P}/' $D/Challenge.lean
+     grep -q "∃ t : ℝ, 0 < t ∧ t ≤ ε ∧ x + t • v ∈ P}" $D/Challenge.lean || { echo "control e: edit failed"; exit 1; } ;;
 esac
 diff $ENTRY/Challenge.lean $D/Challenge.lean > $LOG/$V.diff; diff $ENTRY/Solution.lean $D/Solution.lean >> $LOG/$V.diff
 cat $LOG/$V.diff

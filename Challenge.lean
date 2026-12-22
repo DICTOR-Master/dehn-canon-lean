@@ -34,17 +34,34 @@ the facets through an edge (`facetNormals`) and the interior dihedral angle (`di
 5. `similarTetra_not_scissorsCongruent_similarCube`: **Dehn's theorem.** No similar copy of the regular tetrahedron
    `tetraSet` is scissors congruent to a similar copy of the cube `cubeSet 1`.
 
+**Solids that are not convex.** For a set that is not convex, `dehnSet` would read the cone at `x` from directions
+that leave the set and come back, and where two pieces meet along an edge with coplanar faces on opposite sides the
+pairs `±v` span a plane. `dehnLocal` reads the same sector angle from the cone of the set near `x` (`ltcone`: the
+directions `v` with `x + t • v` in the set for every `t` in some interval `(0, ε]`), round the line of directions along
+which that cone is unchanged by translation (`invSpace`, `thetaLoc`, `edgeAngleLoc`).
+
+6. `dehnLocal_eq_dehnSet`: for every convex polytope, `dehnLocal P = dehnSet P`.
+7. `dehnLocal_iUnion`: **the invariant of a polyhedron read from the set.** For every finite union of convex
+   polytopes with pairwise disjoint interiors (convex or not), `dehnLocal` of the union is the sum of `dehnSet` over
+   the pieces.
+8. `dehnLocal_iUnion_eq_edge_sum`: **the edge sum for solids that are not convex.** For such a union of pieces with
+   interior points, `dehnLocal` of the union is the sum over the pieces of their edge sums Σ length ⊗ dihedral angle;
+   the edges inside the solid or on its faces cancel.
+9. `dehnLocal_eq_of_scissors`: scissors congruence with convex pieces keeps `dehnLocal` of finite unions.
+
 **Sources.** D. Hilbert, Mathematische Probleme, *Nachr. Ges. Wiss. Göttingen* (1900) 253–297, problem 3 (English by
 M. W. Newson, *Bull. Amer. Math. Soc.* 8 (1902) 437–479); M. Dehn, Ueber den Rauminhalt, *Math. Ann.* 55 (1901)
 465–478; B. Jessen, *Math. Scand.* 22 (1968) 241–256 (the tensor form). The pair of tetrahedra is that of M. Aigner and
 G. M. Ziegler, *Proofs from THE BOOK*, chapter "Hilbert's third problem" (their T₁ and T₂), placed on one base.
 
 **Scope.** Dimension 3. The pieces of a dissection are convex polytopes, finitely many, moved by isometries
-(reflections included). The edge sum is for convex polytopes with interior points. Sydler's converse is not stated.
+(reflections included). The edge sum of a single solid (2) is for convex polytopes with interior points; for a solid
+that is not convex it is stated (8) for finite unions of convex polytopes with pairwise disjoint interiors, as a sum
+over the pieces, the invariant of the union being read from the set (`dehnLocal`). Sydler's converse is not stated.
 
 Every definition and statement below is copied, character for character, from the Lean development (studies
-2026-11-19-lean-dehn-1 to -10; in this entry its namespace is `DehnCanon.Library`); the comment before each group
-names its file.
+2026-11-19-lean-dehn-1 to -10, and `Dehn11Union.lean` for 6 to 9; in this entry its namespace is
+`DehnCanon.Library`); the comment before each group names its file.
 -/
 
 namespace DehnCanon
@@ -326,6 +343,100 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 `[-1, 1]³`. Here "a regular tetrahedron" and "a cube" mean: a similar copy of these two models. -/
 theorem similarTetra_not_scissorsCongruent_similarCube {T Q : Set R3}
     (hT : IsSimilarCopy tetraSet T) (hQ : IsSimilarCopy (cubeSet 1) Q) : ¬ ScissorsCongruent T Q := by
+  sorry
+
+end
+
+-- from Dehn11Union.lean
+section
+open scoped RealInnerProductSpace
+open Set MeasureTheory Measure Module TensorProduct
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- The cone of the set `P` near the point `x` of `P`: the directions `v` with `x + t • v ∈ P` for every `t` in
+some interval `(0, ε]` (empty when `x ∉ P`). -/
+def ltcone (P : Set E) (x : E) : Set E :=
+  {v | x ∈ P ∧ ∃ ε : ℝ, 0 < ε ∧ ∀ t : ℝ, 0 < t → t ≤ ε → x + t • v ∈ P}
+
+/-- The directions `d` along which the set of directions `T` is unchanged by translation:
+`v + s • d ∈ T` for every `v ∈ T` and every real `s`. -/
+def invSpace (T : Set E) : Submodule ℝ E where
+  carrier := {d | ∀ v ∈ T, ∀ s : ℝ, v + s • d ∈ T}
+  add_mem' := fun {d e} hd he => by
+    show ∀ v ∈ T, ∀ s : ℝ, v + s • (d + e) ∈ T
+    intro v hv s
+    have h1 : v + s • d ∈ T := hd v hv s
+    have h2 : v + s • d + s • e ∈ T := he _ h1 s
+    rw [smul_add, ← add_assoc]; exact h2
+  zero_mem' := by
+    show ∀ v ∈ T, ∀ s : ℝ, v + s • (0 : E) ∈ T
+    intro v hv s; rw [smul_zero, add_zero]; exact hv
+  smul_mem' := fun r {d} hd => by
+    show ∀ v ∈ T, ∀ s : ℝ, v + s • (r • d) ∈ T
+    intro v hv s
+    have h1 : v + (s * r) • d ∈ T := hd v hv (s * r)
+    rw [smul_smul]; exact h1
+
+/-- The angle class of a set of directions read by its translation directions: its angle around `invSpace T`
+when that is a line, else 0. -/
+noncomputable def thetaLoc (T : Set E) : Angle :=
+  if finrank ℝ (invSpace T) = 1 then Submodule.Quotient.mk (wedgeAngle T (invSpace T)) else 0
+
+/-- The dihedral angle class of the set `P` at the point `x`, read from the cone of `P` near `x`
+(0 unless the solid near `x` is a wedge round a line). -/
+noncomputable def edgeAngleLoc (P : Set E) (x : E) : Angle := thetaLoc (ltcone P x)
+
+/-- **The Dehn invariant of a set, read near each point**, in ℝ ⊗[ℚ] (ℝ/ℚπ): Σ over angle classes θ of
+length{points with class θ} ⊗ θ. For a convex polytope it is `dehnSet` (`dehnLocal_eq_dehnSet`). -/
+noncomputable def dehnLocal (P : Set E) : DehnSpace :=
+  ∑ᶠ θ : Angle, (μH[1] {x | edgeAngleLoc P x = θ}).toReal ⊗ₜ[ℚ] θ
+
+end
+
+-- from Dehn11Union.lean
+section
+open scoped RealInnerProductSpace Real
+open Set MeasureTheory Measure Module TensorProduct
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- **For a convex polytope the invariant read near each point is `dehnSet`.** -/
+theorem dehnLocal_eq_dehnSet {P : Set E} (hP : IsPoly P) : dehnLocal P = dehnSet P := by
+  sorry
+
+variable [Fact (finrank ℝ E = 3)]
+
+/-- **The Dehn invariant of a polyhedron, read from the set.** If the set `⋃ k, p k` is the union of finitely
+many convex polytopes `p k` with pairwise disjoint interiors (it need not be convex), then its invariant read near
+each point, `dehnLocal`, is the sum of the invariants of the pieces. In particular the sum over the pieces does
+not depend on the dissection: it is a function of the set. -/
+theorem dehnLocal_iUnion {κ : Type} [Fintype κ] {p : κ → Set E} (hp : ∀ k, IsPoly (p k))
+    (hdisj : Pairwise fun i j => Disjoint (interior (p i)) (interior (p j))) :
+    dehnLocal (⋃ k, p k) = ∑ k, dehnSet (p k) := by
+  sorry
+
+/-- **The edge sum for solids that are not convex.** For a finite union of convex polytopes with interior points
+and pairwise disjoint interiors, the invariant read from the set is the sum over the pieces of the classical edge
+sums Σ (length of the edge) ⊗ (interior dihedral angle mod ℚπ), the edges and angles read from each piece as a set
+(`dehnSet_eq_edge_sum`). The edges inside the solid or on its faces cancel: there the solid near the point is all
+of space or a half-space, and `dehnLocal` reads class 0. -/
+theorem dehnLocal_iUnion_eq_edge_sum {κ : Type} [Fintype κ] {p : κ → Set E} (hp : ∀ k, IsPoly (p k))
+    (hint : ∀ k, (interior (p k)).Nonempty)
+    (hdisj : Pairwise fun i j => Disjoint (interior (p i)) (interior (p j))) :
+    dehnLocal (⋃ k, p k) = ∑ k, ∑ᶠ F ∈ edges (p k),
+      (μH[1] F).toReal ⊗ₜ[ℚ] (Submodule.Quotient.mk (dihedral (p k) F) : Angle) := by
+  sorry
+
+/-- **Scissors congruence keeps the invariant of a polyhedron read from the set**: cut a polyhedron into convex
+polytopes with disjoint interiors, move each by an isometry (reflections allowed) so that the moved pieces again
+have disjoint interiors; the two polyhedra have the same `dehnLocal`. -/
+theorem dehnLocal_eq_of_scissors {κ : Type} [Fintype κ] {p : κ → Set E} {g : κ → E ≃ᵃⁱ[ℝ] E}
+    (hp : ∀ k, IsPoly (p k)) (hdp : Pairwise fun i j => Disjoint (interior (p i)) (interior (p j)))
+    (hdg : Pairwise fun i j => Disjoint (interior (g i '' p i)) (interior (g j '' p j))) :
+    dehnLocal (⋃ k, p k) = dehnLocal (⋃ k, g k '' p k) := by
   sorry
 
 end

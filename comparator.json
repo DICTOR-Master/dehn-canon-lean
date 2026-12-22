@@ -6,7 +6,11 @@
     "DehnCanon.dehnSet_eq_edge_sum",
     "DehnCanon.dehnSet_eq_of_scissorsCongruent",
     "DehnCanon.dehnSum_eq_of_scissors",
-    "DehnCanon.similarTetra_not_scissorsCongruent_similarCube"
+    "DehnCanon.similarTetra_not_scissorsCongruent_similarCube",
+    "DehnCanon.dehnLocal_eq_dehnSet",
+    "DehnCanon.dehnLocal_iUnion",
+    "DehnCanon.dehnLocal_iUnion_eq_edge_sum",
+    "DehnCanon.dehnLocal_eq_of_scissors"
   ],
   "definition_names": [],
   "permitted_axioms": [

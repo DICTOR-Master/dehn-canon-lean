@@ -23,7 +23,12 @@ project:
     3-dimensional real inner product space, and for finite unions of convex
     polytopes the total over the pieces does not depend on the dissection and is
     kept by scissors congruence; (4) Dehn's theorem: no similar copy of the
-    regular tetrahedron is scissors congruent to a similar copy of the cube. The
+    regular tetrahedron is scissors congruent to a similar copy of the cube;
+    (5) solids that are not convex: for every finite union of convex polytopes
+    with pairwise disjoint interiors, the invariant read from the union as a set
+    near each point (dehnLocal) is the sum of the invariants of the pieces, hence
+    the sum of their edge sums, the edges inside the solid and on its faces
+    cancelling; for a convex polytope dehnLocal is dehnSet. The
     theorem is classical (Dehn 1901) and already formalized in Lean in
     FormalBook's chapter 10, in an abstract model of edges and angles; what is
     added here is the set-defined invariant, the proved bridge from geometric
@@ -237,9 +242,11 @@ sources:
     note: >-
       DICTO's paper presenting this development: its Theorem 4 (the bridge),
       Corollary 4' (finite unions), Theorem 6 (Dehn's theorem), Theorem 6'
-      (Hilbert's question) and Theorem 6'' (the edge sum) are the five
+      (Hilbert's question) and Theorem 6'' (the edge sum) are five
       statements of this entry, together with a canon of solids built on them
-      (not part of this entry). No earlier non-Lean publication of the bridge.
+      (not part of this entry); the four statements on dehnLocal answer the
+      paper's open question "Edge sums for solids that are not convex" (section
+      10), which DICTO proposed as the next step. No earlier non-Lean publication of the bridge.
     author_endorsement: "participated"
 
 related_formalizations:
@@ -282,19 +289,29 @@ related_formalizations:
 
 status:
   scope: >-
-    Formalised (Challenge, five theorems): hilbert_third_problem,
+    Formalised (Challenge, nine theorems): hilbert_third_problem,
     dehnSet_eq_edge_sum, dehnSet_eq_of_scissorsCongruent,
-    dehnSum_eq_of_scissors, similarTetra_not_scissorsCongruent_similarCube.
+    dehnSum_eq_of_scissors, similarTetra_not_scissorsCongruent_similarCube,
+    dehnLocal_eq_dehnSet, dehnLocal_iUnion, dehnLocal_iUnion_eq_edge_sum,
+    dehnLocal_eq_of_scissors.
     Restrictions: dimension 3; the pieces of a dissection are convex polytopes
     (bounded intersections of finitely many closed half-spaces), finitely many,
     moved by isometries including reflections; P and Q in the bridge are convex
-    (dehnSum_eq_of_scissors covers finite unions); the edge sum is for convex
-    polytopes with interior points; "regular tetrahedron" and "cube" mean
+    (dehnSum_eq_of_scissors covers finite unions); the edge sum of one solid
+    (dehnSet_eq_edge_sum) is for convex polytopes with interior points, and for
+    a solid that is not convex (dehnLocal_iUnion_eq_edge_sum) for finite unions
+    of convex polytopes with interior points and pairwise disjoint interiors, as
+    a sum over the pieces (the class of polyhedra of the paper's Corollary 4');
+    no list of the edges of the union itself is formed (an edge of a solid that
+    is not convex is not an exposed face, and IsEdge is defined by exposed faces); "regular tetrahedron" and "cube" mean
     similar copies of the two models tetraSet and cubeSet 1; Hilbert's
     statement is proved for one pair (equal bases as the same base triangle,
     equal altitudes as equal distances of the apexes from its plane). Not
-    formalised: Sydler's converse; the edge sum for solids that are not convex;
-    that every 1-dimensional face of a convex polytope is exposed (not needed).
+    formalised: Sydler's converse; that every 1-dimensional face of a convex
+    polytope is exposed (not needed); a formula for the edge sum of a solid
+    that is not convex over a list of the edges of the union itself (no
+    definition of the edges of such a solid in the entry: IsEdge is an exposed
+    face).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -315,7 +332,9 @@ automation:
         spend_usd: "subscription-based"
         hardware: "local Linux machines"
       prompting_notes: >-
-        DICTO set the target ("Dehn's own theorem in Lean could prove to be the
+        Version 2 (23 December 2026): DICTO proposed the next step, the edge
+        sum for solids that are not convex (the paper's open question); the
+        agent wrote Dehn11Union.lean and the four new statements. DICTO set the target ("Dehn's own theorem in Lean could prove to be the
         backbone" of a canon of solids) and the order of the studies; the two
         points of study 10 (Hilbert's literal statement, the edge sum) followed
         a blind pre-score of this entry.
@@ -347,6 +366,17 @@ fidelity:
     whose exposed face contains the edge and is not collinear. (6) The model
     tetrahedron has corners (-1,-1,-1), (1,1,-1), (1,-1,1), (-1,1,1); the cube
     is [-1,1]^3; a similar copy is a scaling by a > 0 followed by an isometry.
+    (7) For a solid that is not convex the invariant is dehnLocal: the same
+    sector angle as dehnSet, read from the cone of the set near the point (the
+    directions v with x + t v in the set for every t in some interval (0, e])
+    round the line along which that cone is unchanged by translation. dehnSet
+    itself is not used for such solids: its cone (some t > 0) sees directions
+    that leave the set and come back, and its lineality space reads an edge
+    where two pieces meet with coplanar faces on opposite sides as a plane.
+    dehnLocal_eq_dehnSet shows the two agree on convex polytopes. The paper
+    asks for the edge sum "of the union, read from the set"; the entry proves
+    that the invariant read from the union equals the sum of the pieces' edge
+    sums, not a formula over a list of edges of the union itself.
 
 review:
   status: "self-assessed"
@@ -400,6 +430,26 @@ alignment:
       lean: "DehnCanon.dehnSum_eq_of_scissors"
       module: "Challenge"
       status: "proved"
+    - source: "Dehn 1901; Jessen 1968 (the invariant of a convex polytope, read near each point)"
+      lean: "DehnCanon.dehnLocal_eq_dehnSet"
+      module: "Challenge"
+      status: "proved"
+      note: "For a convex polytope the reading near each point (dehnLocal) is dehnSet."
+    - source: "Paper #113, section 10 (open questions), 'Edge sums for solids that are not convex'; Dehn 1901 (polyhedra as finite unions of convex polytopes)"
+      lean: "DehnCanon.dehnLocal_iUnion"
+      module: "Challenge"
+      status: "proved"
+      note: "Every finite union of convex polytopes with pairwise disjoint interiors: dehnLocal of the union is the sum of dehnSet over the pieces."
+    - source: "Paper #113, section 10 (open questions), 'Edge sums for solids that are not convex'; Dehn 1901 in Jessen's tensor form"
+      lean: "DehnCanon.dehnLocal_iUnion_eq_edge_sum"
+      module: "Challenge"
+      status: "proved"
+      note: "Pieces with interior points: dehnLocal of the union is the sum over the pieces of their edge sums; interior and face edges cancel."
+    - source: "Dehn 1901 (invariance under scissors congruence, polyhedra that need not be convex)"
+      lean: "DehnCanon.dehnLocal_eq_of_scissors"
+      module: "Challenge"
+      status: "proved"
+      note: "Convex pieces moved by isometries, reflections included."
     - source: "Dehn 1901 (the regular tetrahedron and the cube)"
       lean: "DehnCanon.similarTetra_not_scissorsCongruent_similarCube"
       module: "Challenge"

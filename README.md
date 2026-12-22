@@ -22,18 +22,33 @@ with class θ, tensored with θ, in ℝ ⊗[ℚ] (ℝ/ℚπ). The Challenge prov
    congruence.
 4. **Dehn's theorem** (`similarTetra_not_scissorsCongruent_similarCube`): no similar copy of the regular tetrahedron is
    scissors congruent to a similar copy of the cube.
+5. **The edge sum for solids that are not convex** (`dehnLocal_iUnion`, `dehnLocal_iUnion_eq_edge_sum`): for every
+   finite union of convex polytopes with pairwise disjoint interiors, the invariant read from the union as a set,
+   `dehnLocal`, is the sum of the invariants of the pieces, and so (pieces with interior points) the sum of their
+   edge sums; the edges inside the solid and on its faces cancel. `dehnLocal` reads the same sector angle as
+   `dehnSet`, from the cone of the set near the point (the directions `v` with `x + t • v` in the set for every `t` in
+   some interval `(0, ε]`), round the line along which that cone is unchanged by translation; for a convex polytope
+   it is `dehnSet` (`dehnLocal_eq_dehnSet`), and scissors congruence keeps it (`dehnLocal_eq_of_scissors`). `dehnSet`
+   itself is not used for such solids: its cone (`x + t • v` in the set for some `t > 0`) sees directions that leave
+   the set and come back, and where two pieces meet along an edge with coplanar faces on opposite sides, the pairs
+   `±v` of the cone span a plane.
 
 Pieces of a dissection are convex polytopes (bounded intersections of finitely many closed half-spaces), finitely many,
-moved by isometries, reflections included. Sydler's converse is not stated.
+moved by isometries, reflections included. Not formalised (one list, the same in `CLAIMS.md` and
+`formalization.yaml`): Sydler's converse; that every 1-dimensional face of a convex polytope is exposed (not needed); a
+formula for the edge sum of a solid that is not convex over a list of the edges of the union itself (an edge of such a
+solid is not an exposed face, and the entry defines edges, `IsEdge`, as exposed faces; item 5 states the edge sum as a
+sum over the pieces, with the invariant of the union read from the set).
 
-- `Challenge.lean`: the definitions and the five statements, with every proof `sorry`. It imports only Mathlib. Every
+- `Challenge.lean`: the definitions and the nine statements, with every proof `sorry`. It imports only Mathlib. Every
   definition and statement is copied, character for character, from the development by a script.
 - `Solution.lean`: the Challenge word for word, with proofs that transfer the theorems of the development.
-- `DehnCanon/`: the development (32 modules, namespace `DehnCanon.Library`): the invariant of a set and its plane-cut identity, invariance under
-  isometries, additivity over dissections, the sector-area angle, the model solids, scaling, the edge sum, and the
-  volumes and altitudes of the pair.
+- `DehnCanon/`: the development (33 modules, namespace `DehnCanon.Library`): the invariant of a set and its plane-cut
+  identity, invariance under isometries, additivity over dissections, the sector-area angle, the model solids, scaling,
+  the edge sum, the volumes and altitudes of the pair, and (`Dehn11Union.lean`) the invariant of a finite union of
+  convex polytopes read from the set.
 
-Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The five theorems depend only on the axioms
+Toolchain `leanprover/lean4:v4.35.0-rc2`, Mathlib `v4.35.0-rc2`. The nine theorems depend only on the axioms
 `propext`, `Classical.choice` and `Quot.sound`. Neither `sorry` nor `native_decide` is used. Every Lean file uses the
 module system.
 
@@ -53,7 +68,15 @@ the statements and the proofs, and ran the checks. `formalization.yaml` (section
 ## Checks
 
 `scripts/check-lean-sources.py` and `scripts/verify-comparator.sh` come from Palomar's entry template (PalomarRegistry).
-They check the source rules and run `lake comparator` the way Palomar does.
+They check the source rules and run `lake comparator` the way Palomar does. `scripts/run_negative_controls.sh` makes
+five changed copies (a constant, two definitions, two proofs replaced by `sorry`), each of which the comparator must reject.
+`Dehn11Union.lean` also proves two changed statements false: with the exterior angle π − dihedral in place of the
+dihedral angle (`dehnLocal_ne_exterior_edge_sum`), and without disjoint interiors (`dehnLocal_iUnion_ne_of_overlap`);
+and it applies the theorem to a solid that is not convex, two regular tetrahedra apart (`tetraPair_not_convex`,
+`dehnLocal_tetraPair`: invariant twice the tetrahedron's, not zero). No solid in the paper's tables is non-convex:
+every one is an intersection of half-spaces.
+
+The entry is submitted through Palomar's form, https://submit.palomar-registry.org/.
 
 ## How to cite and reuse
 
@@ -62,17 +85,18 @@ They check the source rules and run `lake comparator` the way Palomar does.
 - **The paper.** DICTO, *The Dehn Canon: Hilbert's Third Problem, Machine-Checked — From the solids up, deciding every
   pair of the canon* (paper #113), Zenodo, 2026. DICTO DOI: [10.5281/zenodo.24383552](https://doi.org/10.5281/zenodo.24383552)
   (all versions).
-- **The Palomar entry.** PALOMAR-2026-11-20-000003, version 1:
-  https://palomar-registry.org/entry?id=PALOMAR-2026-11-20-000003&version=1
-- **The repository commit.** github.com/DICTOR-Master/dehn-canon-lean, commit
-  `9ea20f6dfd64fc3f10f64b1fb59a754a77e5cf57` (the commit registered on Palomar). Later commits change only metadata and
-  documentation, not the Lean files.
+- **The Palomar entry.** PALOMAR-2026-11-20-000003; version 1:
+  https://palomar-registry.org/entry?id=PALOMAR-2026-11-20-000003&version=1 (later versions: the same address with the
+  version number).
+- **The repository commit.** github.com/DICTOR-Master/dehn-canon-lean, the commit registered with the version you cite
+  (version 1: `9ea20f6dfd64fc3f10f64b1fb59a754a77e5cf57`, the five theorems; the four theorems on `dehnLocal` are in
+  later commits).
 
 `CITATION.cff` holds the same data in machine-readable form (GitHub shows it under "Cite this repository").
 
 ### What the library offers
 
-The five theorems of the Challenge are listed above (namespace `DehnCanon`). The development in `DehnCanon/` (namespace
+The nine theorems of the Challenge are listed above (namespace `DehnCanon`). The development in `DehnCanon/` (namespace
 `DehnCanon.Library`) can be used on its own; every name below is in that namespace.
 
 - The invariant. `ratPi`, `Angle` (ℝ/ℚπ), `DehnSpace` (ℝ ⊗[ℚ] Angle), `edgeTerm`, `dehn` (the sum over a list of
@@ -86,6 +110,10 @@ The five theorems of the Challenge are listed above (namespace `DehnCanon`). The
   `dehnSet_eq_of_scissorsCongruent`, `not_scissorsCongruent_of_dehnSet_ne`, `dehnSum_eq_of_scissors`
   (`DehnCanon2.lean`); `dehnSet_smul_set`, `IsSimilarCopy`, `dehnSet_similarCopy` (`Dehn4Similar.lean`).
 - The edge sum. `edges`, `facetNormals`, `dihedral` and `dehnSet_eq_edge_sum` in `Dehn10Edges.lean`.
+- Solids that are not convex (`Dehn11Union.lean`). `ltcone`, `invSpace`, `thetaLoc`, `edgeAngleLoc`, `dehnLocal`;
+  `dehnLocal_eq_dehnSet`, `dehnLocal_iUnion`, `dehnLocal_iUnion_eq_edge_sum`, `dehnLocal_eq_of_scissors`; the tools
+  `ltcone_iUnion` (the cone of a finite union of closed convex sets near a point), `thetaLoc_iUnion` (angle classes of
+  cones round a common line add), `wedgeAngle_mem_ratPi_of_trans` and `tsum1_sum`.
 - Angles and volumes. `tetDihedral_not_ratPi` (arccos(1/3) is not a rational multiple of π, from Mathlib's `niven`,
   `DehnCanon1.lean`); `volume_sector` and `wedgeAngle_two_planes` (`Dehn3Sector.lean`); `volume_iUnion_poly` and
   `volume_eq_of_scissorsCongruent` (`Dehn9Vol.lean`).
