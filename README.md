@@ -63,6 +63,11 @@ the statements and the proofs, and ran the checks. `formalization.yaml` (section
   route of *Proofs from THE BOOK*, in an abstract model of segments and angles, with the same pair of tetrahedra. This
   entry was made independently, by Dehn's invariant, and proves the bridge from geometric dissections that the model
   leaves out.
+- DICTO's entries PALOMAR-2026-11-21-000004 (the Dehn-Hadwiger invariant in every dimension), PALOMAR-2026-11-26-000007
+  (Dehn packets), PALOMAR-2026-11-26-000029 (which Platonic solids fill space), PALOMAR-2026-12-21-000041 (Reading the
+  Voids) and PALOMAR-2026-12-22-000081 (Aristotle's Pyramid) include modules of this library. Shared: the definitions and
+  lemmas of those modules. New here in version 2, in none of them: `Dehn11Union.lean`, the invariant `dehnLocal` for
+  solids that are not convex and its four compared theorems.
 - `formalization.yaml` lists the other formalizations found (with pinned commits) and every source checked.
 
 ## Checks
