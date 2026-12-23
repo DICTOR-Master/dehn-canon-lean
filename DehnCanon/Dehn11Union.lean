@@ -12,7 +12,7 @@ class 0 instead of `α + β`. The reading here changes exactly these two steps a
 * `ltcone P x`: the directions `v` with `x + t • v ∈ P` for EVERY `t` in some interval `(0, ε]` (the cone of the
   solid near `x`);
 * `invSpace T`: the directions `d` along which the cone is unchanged by translation (`v + s • d ∈ T` for all
-  `v ∈ T`, `s ∈ ℝ`): the edge line where the solid near `x` is a wedge round a line;
+  `v ∈ T`, `s ∈ ℝ`): the edge line where the solid near `x` is one or several wedges round a line;
 * `thetaLoc`, `edgeAngleLoc`, `dehnLocal`: as `theta`, `edgeAngle`, `dehnSet`, with these two in place. The angle
   is the same sector area `wedgeAngle` of study 2.
 
@@ -93,7 +93,8 @@ noncomputable def thetaLoc (T : Set E) : Angle :=
   if finrank ℝ (invSpace T) = 1 then Submodule.Quotient.mk (wedgeAngle T (invSpace T)) else 0
 
 /-- The dihedral angle class of the set `P` at the point `x`, read from the cone of `P` near `x`
-(0 unless the solid near `x` is a wedge round a line). -/
+(0 unless the cone of the solid near `x` is unchanged by translation along exactly one line: one wedge, or
+several wedges, round that line). -/
 noncomputable def edgeAngleLoc (P : Set E) (x : E) : Angle := thetaLoc (ltcone P x)
 
 /-- **The Dehn invariant of a set, read near each point**, in ℝ ⊗[ℚ] (ℝ/ℚπ): Σ over angle classes θ of

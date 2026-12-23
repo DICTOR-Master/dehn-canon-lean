@@ -237,7 +237,7 @@ sources:
         orcid: "0009-0001-2620-2036"
     id: "doi:10.5281/zenodo.24383552"
     type: "paper"
-    location: "Zenodo preprint, 20 November 2026, version 1: doi:10.5281/zenodo.24383553 (all versions: doi:10.5281/zenodo.24383552); not peer reviewed"
+    location: "Zenodo preprint, Version 3, 24 November 2026: doi:10.5281/zenodo.24491307 (all versions: doi:10.5281/zenodo.24383552); not peer reviewed"
     relationship: "formalizes"
     note: >-
       DICTO's paper presenting this development: its Theorem 4 (the bridge),
@@ -286,6 +286,18 @@ related_formalizations:
     note: >-
       Proves arccos(1/3)/pi irrational and takes Dehn's theorem for its pair as
       a hypothesis. (Commit as above.)
+  - id: "https://github.com/DICTOR-Master/dehn-packets-lean"
+    relationship: "other"
+    note: "DICTO's entry PALOMAR-2026-11-26-000007: built on this library (the set-defined angle, tilings by convex polytopes)."
+  - id: "https://github.com/DICTOR-Master/platonic-fill-lean"
+    relationship: "other"
+    note: "DICTO's entry PALOMAR-2026-11-26-000029: includes modules of this library."
+  - id: "https://github.com/DICTOR-Master/reading-the-voids-lean"
+    relationship: "other"
+    note: "DICTO's entry PALOMAR-2026-12-21-000041: Dehn invariants of two solids, with modules of this library."
+  - id: "https://github.com/DICTOR-Master/aristotles-pyramid-lean"
+    relationship: "other"
+    note: "DICTO's entry PALOMAR-2026-12-22-000081: includes modules of this library (sol, the set-defined angle, volumes)."
 
 status:
   scope: >-
@@ -323,12 +335,12 @@ automation:
       framework: "Claude Code (Opus)"
       tool_setup: >-
         A Claude Code agent wrote the definitions, the statements and the proofs
-        of the ten Lean studies, the generator of the Challenge from their
+        of the ten Lean studies and Dehn11Union.lean, the generator of the Challenge from their
         sources and the independent exact checks (plain Python), and ran the
         Lake builds and the comparator against Mathlib v4.35.0-rc2 on Linux
         compute machines; no native_decide.
       cost:
-        wall_time: "about one day (19 November 2026)"
+        wall_time: "about one day (19 November 2026); Dehn11Union.lean 23 December 2026"
         spend_usd: "subscription-based"
         hardware: "local Linux machines"
       prompting_notes: >-
@@ -336,8 +348,8 @@ automation:
         sum for solids that are not convex (the paper's open question); the
         agent wrote Dehn11Union.lean and the four new statements. DICTO set the target ("Dehn's own theorem in Lean could prove to be the
         backbone" of a canon of solids) and the order of the studies; the two
-        points of study 10 (Hilbert's literal statement, the edge sum) followed
-        a blind pre-score of this entry.
+        points of study 10 (Hilbert's literal statement, the edge sum) were
+        added to complete the statement.
   spend_usd: "subscription-based"
   notes: >-
     DICTO posed the formalisation and directed the studies; every definition,
@@ -370,7 +382,8 @@ fidelity:
     sector angle as dehnSet, read from the cone of the set near the point (the
     directions v with x + t v in the set for every t in some interval (0, e])
     round the line along which that cone is unchanged by translation. dehnSet
-    itself is not used for such solids: its cone (some t > 0) sees directions
+    itself is not used for such solids (a remark on the definitions, with no
+    Lean statement): its cone (some t > 0) sees directions
     that leave the set and come back, and its lineality space reads an edge
     where two pieces meet with coplanar faces on opposite sides as a plane.
     dehnLocal_eq_dehnSet shows the two agree on convex polytopes. The paper
@@ -386,15 +399,12 @@ review:
     The Challenge is generated mechanically from the Lean sources, so every
     definition and statement is the development's own text; the Solution is the
     Challenge word for word with each proof transferred from the development.
-    Two blind pre-scores (19 November 2026) read the statements and the prior
-    formalizations; their requests (Hilbert's literal statement, the edge sum,
-    the bridge for finite unions, the references above, pinned commits of the
-    other formalizations, a real Challenge and Comparator configuration) are met
-    here, except Sydler's converse. The pair of tetrahedra was rechecked from
+    The pair of tetrahedra was rechecked from
     its corners by an independent exact script (edge lengths, the twelve
     angles, volume, altitude). The comparator was run locally with Lean's
-    kernel, NanoDa and con-ron, and three altered copies (a changed constant, a
-    changed definition, a proof replaced by sorry) were each rejected.
+    kernel, NanoDa and con-ron, and five altered copies (a changed constant, two
+    changed definitions, two proofs replaced by sorry; controls run during
+    development, not part of this repository) were each rejected.
     Literature (19 November 2026, free routes only): Hartshorne section 27 and
     Dupont section 1 read; Groemer and Campbell-Zakharevich abstract pages;
     Benko bibliographic record; Boltianskii, Sah and Hadwiger not opened;

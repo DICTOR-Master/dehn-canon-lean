@@ -37,7 +37,8 @@ the facets through an edge (`facetNormals`) and the interior dihedral angle (`di
 5. `similarTetra_not_scissorsCongruent_similarCube`: **Dehn's theorem.** No similar copy of the regular tetrahedron
    `tetraSet` is scissors congruent to a similar copy of the cube `cubeSet 1`.
 
-**Solids that are not convex.** For a set that is not convex, `dehnSet` would read the cone at `x` from directions
+**Solids that are not convex.** For a set that is not convex (a remark on the definitions, with no Lean statement),
+`dehnSet` would read the cone at `x` from directions
 that leave the set and come back, and where two pieces meet along an edge with coplanar faces on opposite sides the
 pairs `±v` span a plane. `dehnLocal` reads the same sector angle from the cone of the set near `x` (`ltcone`: the
 directions `v` with `x + t • v` in the set for every `t` in some interval `(0, ε]`), round the line of directions along
@@ -388,7 +389,8 @@ noncomputable def thetaLoc (T : Set E) : Angle :=
   if finrank ℝ (invSpace T) = 1 then Submodule.Quotient.mk (wedgeAngle T (invSpace T)) else 0
 
 /-- The dihedral angle class of the set `P` at the point `x`, read from the cone of `P` near `x`
-(0 unless the solid near `x` is a wedge round a line). -/
+(0 unless the cone of the solid near `x` is unchanged by translation along exactly one line: one wedge, or
+several wedges, round that line). -/
 noncomputable def edgeAngleLoc (P : Set E) (x : E) : Angle := thetaLoc (ltcone P x)
 
 /-- **The Dehn invariant of a set, read near each point**, in ℝ ⊗[ℚ] (ℝ/ℚπ): Σ over angle classes θ of

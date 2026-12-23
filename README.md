@@ -29,7 +29,7 @@ with class θ, tensored with θ, in ℝ ⊗[ℚ] (ℝ/ℚπ). The Challenge prov
    `dehnSet`, from the cone of the set near the point (the directions `v` with `x + t • v` in the set for every `t` in
    some interval `(0, ε]`), round the line along which that cone is unchanged by translation; for a convex polytope
    it is `dehnSet` (`dehnLocal_eq_dehnSet`), and scissors congruence keeps it (`dehnLocal_eq_of_scissors`). `dehnSet`
-   itself is not used for such solids: its cone (`x + t • v` in the set for some `t > 0`) sees directions that leave
+   itself is not used for such solids (a remark on the definitions, with no Lean statement): its cone (`x + t • v` in the set for some `t > 0`) sees directions that leave
    the set and come back, and where two pieces meet along an edge with coplanar faces on opposite sides, the pairs
    `±v` of the cone span a plane.
 
